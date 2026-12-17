@@ -5,7 +5,8 @@ This folder contains Zuno's own small decoder-only Transformer. Its weights star
 ## Included
 - Byte-level tokenizer (UTF-8 bytes plus BOS/EOS tokens).
 - Small causal Transformer architecture.
-- Training script for text files and conversation examples.
+- Training script for separate text corpora and conversation examples.
+- A small, original 32-example starter conversation dataset.
 - FastAPI inference server with POST /generate and GET /health.
 - Dockerfile for deploying the inference API.
 
@@ -18,7 +19,7 @@ Use a machine with Python 3.11+, PyTorch, and preferably a CUDA-capable GPU.
     pip install -r requirements.txt
     python train.py --steps 5000
 
-Put plain-text files and optional conversations.jsonl examples in data/. Each JSONL line contains user and assistant fields. The checkpoint is saved to checkpoints/zuno.pt.
+Add more legally usable plain-text corpus files and conversation examples to data/. The starter conversations.jsonl contains 32 original examples for pipeline testing, not enough to make a capable assistant. The file zuno_speaking_guide.txt keeps its existing name and is used as a behavior guide, not as training text. Each JSONL line contains user and assistant fields. The checkpoint is saved to checkpoints/zuno.pt.
 
 ## Run the API
     uvicorn server:app --host 0.0.0.0 --port 8000
