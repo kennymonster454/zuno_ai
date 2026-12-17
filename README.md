@@ -1,70 +1,23 @@
 # Zuno Cloud AI
 
-A deployable Next.js app and chat API for Zuno, powered by the Vercel AI SDK and Vercel AI Gateway.
+Zuno's own from-scratch language-model project. The Next.js app on Vercel provides the chat UI and API proxy. The model architecture, training code, and inference API live in the model/ directory.
 
-## Included
+## Project layout
+- model/network.py — Zuno's decoder-only Transformer, initialized with random weights.
+- model/train.py — trains the model on text and conversation examples.
+- model/server.py — serves the trained model through a private FastAPI API.
+- model/data/ — Zuno speaking guide and user-provided training examples.
+- POST /api/chat — validates chat messages and forwards them to Zuno's model server.
+- GET /api/health — checks whether the model server is reachable and has a trained model loaded.
 
-- `POST /api/chat` — validated, streaming chat endpoint.
-- `GET /api/chat` — endpoint information.
-- `GET /api/health` — deployment configuration check.
-- Zuno's speaking guide is loaded as the server-side system prompt.
-- AI Gateway model selection through environment variables.
-- Optional model fallback list.
-- A small mobile-friendly chat page at `/`.
-- Request size and message-count limits, plus clear configuration errors.
+## Important
+This is an early prototype, not a capable assistant yet. The speaking guide is not enough to train a language model. A useful model requires a large, diverse, legally usable training corpus, dialogue examples, evaluation, and substantial compute. The initial model starts with random weights and does not use Gemini, OpenAI, Vercel AI Gateway, or another pretrained hosted model.
 
-## Deploy to Vercel
+## Model training and hosting
+See model/README.md for setup. Train the model on a machine with PyTorch and preferably a CUDA GPU, then deploy the Python inference service. Vercel does not train or host the PyTorch weights.
 
-1. Import this GitHub repository into Vercel.
-2. Set `AI_GATEWAY_MODEL` to an exact model ID from the live catalog: https://ai-gateway.vercel.sh/v1/models
-3. On Vercel, AI Gateway can authenticate with the deployment's OIDC token. If using an API key instead, set `AI_GATEWAY_API_KEY` as a server-side environment variable.
-4. Optionally set `AI_GATEWAY_FALLBACK_MODELS` to comma-separated model IDs from the same catalog.
-5. Deploy.
+Configure these server-side Vercel environment variables:
+- ZUNO_MODEL_URL — base URL of the deployed model API.
+- ZUNO_MODEL_TOKEN — optional bearer token shared with the model server.
 
-Do not put API keys in browser code, commit them, or send them in chat. Never prefix a model ID with a made-up provider: use the exact catalog ID.
-
-## API
-
-Request:
-
-```http
-POST /api/chat
-Content-Type: application/json
-
-{
-  "messages": [
-    { "role": "user", "content": "Hey Zuno!" }
-  ]
-}
-```
-
-The response body is a streamed UTF-8 plain-text response. Send previous user and assistant messages to continue a conversation. The server limits a request to 24 messages, 12,000 characters per message, and 30,000 total characters.
-
-Health check:
-
-```http
-GET /api/health
-```
-
-## Local development
-
-Requires Node.js 22 or newer.
-
-```bash
-npm install
-cp .env.example .env.local
-npm run dev
-```
-
-Fill in `.env.local` with a model ID and an AI Gateway API key if not using Vercel OIDC.
-
-## Reliability notes
-
-The AI Gateway can route across providers and can try configured fallback models. That reduces some provider-related failures, but cannot guarantee zero errors. Configure Vercel Firewall rate limiting before exposing the endpoint publicly. Add persistent user authentication and durable rate limiting before using this as a public multi-user service.
-
-## Stack
-
-- Next.js App Router
-- TypeScript
-- Vercel AI SDK 7
-- Vercel AI Gateway
+Never put the token in browser code or commit it to GitHub.
