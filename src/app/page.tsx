@@ -64,7 +64,7 @@ export default function Home() {
           <h1>Gooby</h1>
           <p>Cloud AI</p>
         </div>
-        <span className="status"><i /> API connected</span>
+        <span className="status"><i /> Cloud API</span>
       </header>
 
       <section className="chat" aria-live="polite">
