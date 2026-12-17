@@ -1,5 +1,5 @@
 import { streamText, type ModelMessage } from "ai";
-import { GOOBY_SYSTEM_PROMPT } from "@/lib/personality";
+import { ZUNO_SYSTEM_PROMPT } from "@/lib/personality";
 
 export const runtime = "nodejs";
 export const maxDuration = 60;
@@ -30,10 +30,10 @@ function isIncomingMessage(value: unknown): value is IncomingMessage {
 
 export async function GET() {
   return Response.json({
-    name: "Gooby Cloud AI",
+    name: "Zuno Cloud AI",
     status: "online",
     endpoint: "POST /api/chat",
-    request: { messages: [{ role: "user", content: "Hello Gooby!" }] },
+    request: { messages: [{ role: "user", content: "Hello Zuno!" }] },
     response: "A streamed plain-text response.",
   });
 }
@@ -85,7 +85,7 @@ export async function POST(request: Request) {
   try {
     const result = streamText({
       model,
-      system: GOOBY_SYSTEM_PROMPT,
+      system: ZUNO_SYSTEM_PROMPT,
       messages: messages.map((item) => ({
         role: item.role,
         content: item.content,
@@ -94,7 +94,7 @@ export async function POST(request: Request) {
         ? { providerOptions: { gateway: { models: fallbackModels } } }
         : {}),
       onError({ error }) {
-        console.error("Gooby generation stream failed:", error);
+        console.error("Zuno generation stream failed:", error);
       },
     });
 
@@ -105,7 +105,7 @@ export async function POST(request: Request) {
       },
     });
   } catch (error) {
-    console.error("Gooby request failed:", error);
-    return jsonError("Gooby could not start a response. Please try again.", 502);
+    console.error("Zuno request failed:", error);
+    return jsonError("Zuno could not start a response. Please try again.", 502);
   }
 }
