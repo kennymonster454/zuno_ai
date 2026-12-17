@@ -59,9 +59,9 @@ export default function Home() {
   return (
     <main className="shell">
       <header className="topbar">
-        <div className="brand-mark">G</div>
+        <div className="brand-mark">Z</div>
         <div>
-          <h1>Gooby</h1>
+          <h1>Zuno</h1>
           <p>Cloud AI</p>
         </div>
         <span className="status"><i /> Cloud API</span>
@@ -70,14 +70,14 @@ export default function Home() {
       <section className="chat" aria-live="polite">
         {messages.length === 0 ? (
           <div className="welcome">
-            <div className="welcome-mark">G</div>
-            <h2>Hey! I'm Gooby.</h2>
-            <p>My new cloud brain is ready. What are we doing today?</p>
+            <div className="welcome-mark">Z</div>
+            <h2>Hey! I'm Zuno.</h2>
+            <p>My cloud brain is ready. What are we doing today?</p>
           </div>
         ) : (
           messages.map((message, index) => (
             <article className={`message ${message.role}`} key={index}>
-              <span className="speaker">{message.role === "user" ? "You" : "Gooby"}</span>
+              <span className="speaker">{message.role === "user" ? "You" : "Zuno"}</span>
               <p>{message.content || (busy && index === messages.length - 1 ? "Thinking…" : "")}</p>
             </article>
           ))
@@ -86,7 +86,7 @@ export default function Home() {
       </section>
 
       <form className="composer" onSubmit={sendMessage}>
-        <label className="sr-only" htmlFor="message">Message Gooby</label>
+        <label className="sr-only" htmlFor="message">Message Zuno</label>
         <textarea
           id="message"
           value={input}
@@ -97,7 +97,7 @@ export default function Home() {
               event.currentTarget.form?.requestSubmit();
             }
           }}
-          placeholder="Message Gooby…"
+          placeholder="Message Zuno…"
           rows={1}
           maxLength={12000}
           disabled={busy}
@@ -106,7 +106,7 @@ export default function Home() {
           {busy ? "…" : "↑"}
         </button>
       </form>
-      <footer>Gooby Cloud AI · Responses can make mistakes.</footer>
+      <footer>Zuno Cloud AI · Responses can make mistakes.</footer>
     </main>
   );
 }
