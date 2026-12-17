@@ -12,7 +12,13 @@ DATA = ROOT / "data"
 OUT = ROOT / "checkpoints"
 
 def load_training_text():
-    chunks = [p.read_text(encoding="utf-8") for p in DATA.rglob("*.txt")]
+    # The speaking guide is a behavior specification, not language-model training text.
+    # Keep its established filename and load only separate corpus .txt files here.
+    chunks = [
+        p.read_text(encoding="utf-8")
+        for p in DATA.rglob("*.txt")
+        if p.name != "zuno_speaking_guide.txt"
+    ]
     examples = DATA / "conversations.jsonl"
     if examples.exists():
         for line in examples.read_text(encoding="utf-8").splitlines():
