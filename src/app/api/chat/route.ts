@@ -1,6 +1,3 @@
-import { streamText, type ModelMessage } from "ai";
-import { ZUNO_SYSTEM_PROMPT } from "@/lib/personality";
-
 export const runtime = "nodejs";
 export const maxDuration = 60;
 
@@ -32,15 +29,13 @@ export async function GET() {
   return Response.json({
     name: "Zuno Cloud AI",
     status: "online",
+    engine: "Zuno self-hosted model API",
     endpoint: "POST /api/chat",
-    request: { messages: [{ role: "user", content: "Hello Zuno!" }] },
-    response: "A streamed plain-text response.",
   });
 }
 
 export async function POST(request: Request) {
   let body: unknown;
-
   try {
     body = await request.json();
   } catch {
@@ -52,60 +47,61 @@ export async function POST(request: Request) {
   }
 
   const rawMessages = (body as { messages: unknown[] }).messages;
-
   if (rawMessages.length === 0 || rawMessages.length > MAX_MESSAGES) {
     return jsonError(`Send between 1 and ${MAX_MESSAGES} messages.`, 400);
   }
-
   if (!rawMessages.every(isIncomingMessage)) {
     return jsonError("Each message needs a valid user/assistant role and non-empty text content.", 400);
   }
 
   const messages = rawMessages as IncomingMessage[];
   const totalChars = messages.reduce((total, item) => total + item.content.length, 0);
-
   if (totalChars > MAX_TOTAL_CHARS) {
     return jsonError("Conversation is too long. Shorten the message history and retry.", 413);
   }
 
-  const model = process.env.AI_GATEWAY_MODEL?.trim();
-  if (!model) {
-    return jsonError("AI is not configured yet. Set AI_GATEWAY_MODEL in the Vercel project environment variables.", 503);
+  const modelUrl = process.env.ZUNO_MODEL_URL?.trim().replace(/\/+$/, "");
+  if (!modelUrl) {
+    return jsonError("Zuno's own model server is not connected yet. Configure ZUNO_MODEL_URL after deploying the model API.", 503);
   }
-
-  if (!process.env.AI_GATEWAY_API_KEY && !process.env.VERCEL_OIDC_TOKEN) {
-    return jsonError("AI Gateway authentication is missing. Configure AI_GATEWAY_API_KEY or enable Vercel OIDC for this deployment.", 503);
-  }
-
-  const fallbackModels = (process.env.AI_GATEWAY_FALLBACK_MODELS ?? "")
-    .split(",")
-    .map((item) => item.trim())
-    .filter(Boolean);
 
   try {
-    const result = streamText({
-      model,
-      system: ZUNO_SYSTEM_PROMPT,
-      messages: messages.map((item) => ({
-        role: item.role,
-        content: item.content,
-      })) as ModelMessage[],
-      ...(fallbackModels.length > 0
-        ? { providerOptions: { gateway: { models: fallbackModels } } }
-        : {}),
-      onError({ error }) {
-        console.error("Zuno generation stream failed:", error);
-      },
+    const headers: Record<string, string> = { "Content-Type": "application/json" };
+    if (process.env.ZUNO_MODEL_TOKEN) {
+      headers.Authorization = `Bearer ${process.env.ZUNO_MODEL_TOKEN}`;
+    }
+    const upstream = await fetch(`${modelUrl}/generate`, {
+      method: "POST",
+      headers,
+      body: JSON.stringify({ messages }),
+      signal: AbortSignal.timeout(55_000),
+      cache: "no-store",
     });
 
-    return result.toTextStreamResponse({
+    if (!upstream.ok) {
+      const detail = await upstream.text().catch(() => "");
+      console.error("Zuno model server error:", upstream.status, detail.slice(0, 500));
+      return jsonError(
+        upstream.status === 503
+          ? "Zuno's model server is online, but its model has not been trained and loaded yet."
+          : "Zuno's model server could not generate a reply.",
+        upstream.status === 503 ? 503 : 502,
+      );
+    }
+
+    const result = await upstream.json() as { text?: unknown };
+    if (typeof result.text !== "string") {
+      return jsonError("Zuno's model server returned an invalid response.", 502);
+    }
+    return new Response(result.text, {
       headers: {
-        "Cache-Control": "no-store, no-transform",
+        "Content-Type": "text/plain; charset=utf-8",
+        "Cache-Control": "no-store",
         "X-Content-Type-Options": "nosniff",
       },
     });
   } catch (error) {
-    console.error("Zuno request failed:", error);
-    return jsonError("Zuno could not start a response. Please try again.", 502);
+    console.error("Zuno model connection failed:", error);
+    return jsonError("Could not connect to Zuno's own model server. Check that it is deployed and reachable.", 502);
   }
 }
