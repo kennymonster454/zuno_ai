@@ -1,7 +1,8 @@
 import os
+import secrets
 from pathlib import Path
 import torch
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from pydantic import BaseModel, Field
 from config import ModelConfig
 from network import ZunoModel
@@ -38,7 +39,12 @@ def health():
     return {"service": "zuno-model", "modelLoaded": model is not None}
 
 @app.post("/generate")
-def generate(body: ChatRequest):
+def generate(body: ChatRequest, request: Request):
+    expected_token = os.getenv("ZUNO_MODEL_TOKEN", "")
+    if expected_token and not secrets.compare_digest(
+        request.headers.get("authorization", ""), f"Bearer {expected_token}"
+    ):
+        raise HTTPException(status_code=401, detail="Unauthorized")
     if model is None:
         raise HTTPException(status_code=503, detail="Zuno's model has not been trained and loaded.")
     turns = []
