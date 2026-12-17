@@ -1,6 +1,8 @@
 # Zuno training data
 
-Add plain-text files here and/or a conversations.jsonl file.
+Add separate plain-text corpus files here and/or extend conversations.jsonl. The starter conversations.jsonl contains 32 original examples to test the data pipeline; it is not a sufficient language-model dataset.
+
+The behavior guide keeps its existing filename: zuno_speaking_guide.txt. The training script deliberately excludes that guide from the text corpus. The inference server reads it as a style guide.
 
 Each JSONL line is one example:
 {"user":"What is an API?","assistant":"An API lets software communicate."}
