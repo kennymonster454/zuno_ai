@@ -1,13 +1,13 @@
-# Gooby Cloud AI
+# Zuno Cloud AI
 
-A deployable Next.js app and chat API for Gooby, powered by the Vercel AI SDK and Vercel AI Gateway.
+A deployable Next.js app and chat API for Zuno, powered by the Vercel AI SDK and Vercel AI Gateway.
 
 ## Included
 
 - `POST /api/chat` — validated, streaming chat endpoint.
 - `GET /api/chat` — endpoint information.
 - `GET /api/health` — deployment configuration check.
-- Gooby's speaking guide is loaded as the server-side system prompt.
+- Zuno's speaking guide is loaded as the server-side system prompt.
 - AI Gateway model selection through environment variables.
 - Optional model fallback list.
 - A small mobile-friendly chat page at `/`.
@@ -33,7 +33,7 @@ Content-Type: application/json
 
 {
   "messages": [
-    { "role": "user", "content": "Hey Gooby!" }
+    { "role": "user", "content": "Hey Zuno!" }
   ]
 }
 ```
