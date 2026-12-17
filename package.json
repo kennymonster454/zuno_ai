@@ -1,8 +1,8 @@
 {
-  "name": "gooby-cloud-ai",
+  "name": "zuno-cloud-ai",
   "version": "1.0.0",
   "private": true,
-  "description": "Gooby's cloud AI API powered by Vercel AI SDK and AI Gateway",
+  "description": "Zuno's cloud AI API powered by Vercel AI SDK and AI Gateway",
   "engines": { "node": ">=22" },
   "scripts": {
     "dev": "next dev",
