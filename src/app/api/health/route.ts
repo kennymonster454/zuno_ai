@@ -8,7 +8,7 @@ export async function GET() {
 
   return Response.json(
     {
-      service: "gooby-cloud-ai",
+      service: "zuno-cloud-ai",
       status: configured && authenticated ? "ready" : "needs-configuration",
       modelConfigured: configured,
       gatewayAuthenticationAvailable: authenticated,
